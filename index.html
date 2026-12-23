@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geld und Bank: тренажёр слов</title>
+<meta name="claude:search" content="Тренажёр немецких слов по теме «Деньги и банк» для русскоязычных. Карточки, артикли, перевод, письмо, конструктор предложений и грамматический мини-тест.">
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f0;--card:#fff;--ink:#14231d;--mute:#56685f;--line:#c5d4cc;--acc:#17614a;--on:#fff;--der:#2563b0;--die:#b3364a;--das:#3d7a22;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101a16;--card:#18251f;--ink:#e7efea;--mute:#9db0a6;--line:#31453b;--acc:#6fcfab;--on:#08130f;--der:#7fb2f0;--die:#f08d9c;--das:#9bd47c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101a16;--card:#18251f;--ink:#e7efea;--mute:#9db0a6;--line:#31453b;--acc:#6fcfab;--on:#08130f;--der:#7fb2f0;--die:#f08d9c;--das:#9bd47c}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "PT Sans",system-ui,sans-serif}
+main{max-width:40rem;margin:auto;padding:1rem}
+h1{font:700 2rem/1.15 "PT Serif",Georgia,serif;margin:.5rem 0 1rem}
+nav,.row{display:flex;flex-wrap:wrap;gap:.5rem}
+button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.5rem .8rem}
+button{cursor:pointer}
+button[aria-current],.main{background:var(--acc);color:var(--on);border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+section{background:var(--card);border-top:6px double var(--acc);padding:1.25rem;margin-top:1rem}
+.q{font:700 1.5rem/1.3 "PT Serif",Georgia,serif;margin:.5rem 0 1rem}
+.mute{color:var(--mute)}
+.ok{border-color:var(--das);box-shadow:inset 0 0 0 2px var(--das)}
+.no{border-color:var(--die);box-shadow:inset 0 0 0 2px var(--die)}
+.der{color:var(--der)}.die{color:var(--die)}.das{color:var(--das)}
+.line{min-height:3rem;border-bottom:2px dashed var(--line);padding-bottom:.5rem;margin-bottom:.75rem}
+input{width:100%;box-sizing:border-box;margin-bottom:.75rem}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid var(--line);padding:.35rem .25rem;vertical-align:top}
+p[role=status]{min-height:1.5em;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Geld und Bank</h1>
+<nav id="nav"></nav>
+<section id="app"></section>
+</main>
+<script>
+// [артикль, слово, формы, перевод]
+const W=[
+['der','Geldautomat','-en','банкомат'],['der','Scheck','-s','чек'],['der','Schein','-e','билет, купюра, банкнота'],['der','Zugang','¨-e','доступ'],['der','Kunde','-n','клиент'],
+['das','Bargeld','','наличные'],['das','Guthaben','=','баланс, остаток на счёте'],['das','Kleingeld','','мелочь'],['das','Konto','Konten','банковский счёт'],['das','Unternehmen','=','предприятие'],
+['die','Bank','-en','банк'],['die','Bankkarte','-n','банковская карта'],['die','Geheimzahl','-en','пин-код (Geheimzahl)'],['die','PIN','-s','ПИН-код (PIN)'],['die','Münze','-n','монета'],['die','Schuld','-en','долг'],['die','Unterschrift','-en','подпись'],['die','Überweisung','-en','денежный перевод'],['die','Währung','-en','валюта'],['die','Zahlung','-en','платёж'],
+['die','Zinsen','(Pl.)','проценты'],
+['','Geld abheben','P II: abgehoben','снимать деньги'],['','Geld einzahlen','P II: eingezahlt','вносить деньги на счёт'],['','Geld überweisen','P II: überwiesen','переводить деньги'],['','bar bezahlen','','платить наличными'],['','handeln mit','+ Dativ','торговать чем-либо'],['','sparen','','копить, экономить'],['','ein Konto eröffnen','','открывать счёт']];
+const S=[
+['Я снимаю деньги в банкомате.','Ich hebe Geld am Geldautomaten ab'],
+['Я хочу открыть счёт.','Ich möchte ein Konto eröffnen'],
+['Клиент платит наличными.','Der Kunde bezahlt bar'],
+['Она переводит деньги.','Sie überweist Geld'],
+['Мы копим на машину.','Wir sparen für ein Auto'],
+['Предприятие торгует монетами.','Das Unternehmen handelt mit Münzen'],
+['Вчера я внёс деньги на счёт.','Gestern habe ich Geld eingezahlt'],
+['У вас есть мелочь?','Haben Sie Kleingeld'],
+['Мне нужна твоя подпись.','Ich brauche deine Unterschrift']];
+// [вопрос, правильный, неверный, неверный, объяснение]
+const G=[
+['Ich ___ Geld ab.','hebe','abhebe','heben','abheben: приставка ab уходит в конец'],
+['Er hat 50 Euro ___.','abgehoben','abgehebt','geabhoben','P II: abgehoben'],
+['Sie hat das Geld ___.','überwiesen','übergewiesen','überweist','неотделяемая приставка über-, без ge-'],
+['Ich eröffne ___ Konto.','ein','einen','eine','das Konto, Akkusativ: ein'],
+['Ich brauche ___ Schein.','einen','ein','eine','der Schein, Akkusativ: einen'],
+['Die Firma handelt mit ___.','Autos und Münzen','Autos und Münze','ein Autos','mit + Dativ Plural: Münzen'],
+['Er bezahlt mit ___ Bankkarte.','der','die','dem','mit + Dativ, женский род: der'],
+['Wo ___ du das Geld ein?','zahlst','zahlt','einzahlst','du zahlst … ein'],
+['Ich möchte bar ___.','bezahlen','bezahle','bezahlt','после möchte инфинитив'],
+['Множественное число: das Konto','die Konten','die Kontoen','die Konte','Konto, Konten'],
+['Die Zinsen ___ hoch.','sind','ist','bist','Zinsen: множественное число'],
+['Gestern ___ ich ein Konto eröffnet.','habe','bin','werde','Perfekt с haben']];
+
+const T={dict:'Словарь',cards:'Карточки',art:'Артикли',pick:'Перевод',write:'Написание',build:'Конструктор',gram:'Грамматика'};
+const app=document.getElementById('app'),nav=document.getElementById('nav');
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const full=w=>(w[0]?w[0]+' ':'')+w[1];
+function el(tag,text,cls,to=app){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;to.append(e);return e}
+let mode,list,i,score,missed;
+
+function start(m,items){
+  mode=m;i=0;score=0;missed=[];
+  list=items||mix(m=='art'?W.filter(w=>w[0]&&w[1]!='Zinsen'):m=='build'?S:m=='gram'?G:W);
+  show();
+}
+function show(){
+  app.innerHTML='';
+  if(mode=='dict'){
+    const t=el('table');
+    W.forEach(w=>{const r=el('tr','','',t),c=el('td','','',r);el('b',full(w),w[0],c);if(w[2])el('span',' '+w[2],'mute',c);el('td',w[3],'',r)});
+    return;
+  }
+  if(i>=list.length){
+    el('div',mode=='cards'?'Все карточки пройдены':`Результат: ${score} из ${list.length}`,'q');
+    const r=el('div','','row');
+    el('button','Начать заново','main',r).onclick=()=>start(mode);
+    if(missed.length){const m=missed;el('button',`Повторить ошибки (${m.length})`,'',r).onclick=()=>start(mode,mix(m))}
+    return;
+  }
+  const x=list[i];
+  el('div',`${i+1} из ${list.length}`,'mute');
+  ({cards,art,pick,write,build,gram})[mode](x);
+}
+function done(ok,answer){
+  if(ok)score++;else missed.push(list[i]);
+  app.querySelectorAll('button,input').forEach(b=>b.disabled=true);
+  const p=el('p',(ok?'Верно. ':'Неверно. Правильно: ')+answer);p.setAttribute('role','status');
+  const n=el('button','Дальше','main');n.onclick=()=>{i++;show()};n.focus();
+}
+function options(opts,right,answer){
+  const r=el('div','','row');
+  opts.forEach(o=>{const b=el('button',o,'',r);b.onclick=()=>{
+    [...r.children].forEach(c=>{if(c.textContent==right)c.className='ok'});
+    if(o!=right)b.className='no';
+    done(o==right,answer);
+  }});
+}
+function cards(w){
+  el('div',w[3],'q');
+  const r=el('div','','row'),b=el('button','Показать ответ','main',r);
+  b.onclick=()=>{r.innerHTML='';el('div',full(w)+(w[2]?', '+w[2]:''),'q '+w[0]);app.append(r);
+    el('button','Знаю','',r).onclick=()=>{score++;i++;show()};
+    el('button','Ещё повторить','',r).onclick=()=>{missed.push(w);i++;show()}};
+}
+function art(w){
+  el('div','___ '+w[1],'q');el('p',w[3],'mute');
+  options(['der','die','das'],w[0],full(w));
+}
+function pick(w){
+  el('div',full(w),'q');
+  options(mix([w[3],...mix(W.filter(v=>v[3]!=w[3]&&!(w[3].toLowerCase().includes('пин')&&v[3].toLowerCase().includes('пин')))).slice(0,3).map(v=>v[3])]),w[3],w[3]);
+}
+function write(w){
+  el('div',w[3],'q');
+  el('p',w[0]?'Напишите слово с артиклем':'Напишите по-немецки','mute');
+  const f=el('input');f.autocapitalize='off';f.spellcheck=false;f.setAttribute('aria-label','Ваш ответ');
+  const r=el('div','','row');
+  [...'äöüß'].forEach(c=>el('button',c,'',r).onclick=()=>{f.setRangeText(c,f.selectionStart,f.selectionEnd,'end');f.focus()});
+  const go=()=>{if(f.value.trim())done(f.value.trim().replace(/\s+/g,' ')==full(w),full(w))};
+  el('button','Проверить','main',r).onclick=go;
+  f.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();go()}};
+}
+function build(s){
+  el('div',s[0],'q');
+  const end=s[0].endsWith('?')?'?':'.';
+  const line=el('div','','row line'),pool=el('div','','row');
+  mix(s[1].split(' ')).forEach(t=>{const b=el('button',t,'',pool);b.onclick=()=>(b.parentNode==pool?line:pool).append(b)});
+  const c=el('button','Проверить','main');c.style.marginTop='1rem';
+  c.onclick=()=>{if(!pool.children.length)done([...line.children].map(b=>b.textContent).join(' ')==s[1],s[1]+end)};
+  el('p','Нажимайте на все слова по порядку. Повторное нажатие убирает слово.','mute');
+}
+function gram(g){
+  el('div',g[0],'q');
+  options(mix(g.slice(1,4)),g[1],`${g[1]} (${g[4]})`);
+}
+for(const k in T){const b=el('button',T[k],'',nav);b.id='t-'+k;b.onclick=()=>{location.hash=k}}
+function route(){
+  const k=T[location.hash.slice(1)]?location.hash.slice(1):'dict';
+  [...nav.children].forEach(b=>b.id=='t-'+k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  start(k);
+}
+onhashchange=route;route();
+</script>
+</body>
+</html>
